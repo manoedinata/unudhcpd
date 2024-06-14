@@ -252,6 +252,8 @@ int dhcp_server_handle_receive(dhcp_config *config, dhcp_message *request, ssize
 			printf("Received DHCP REQUEST from client: %s\n", mac_to_str(request->chaddr));
 		dhcp_handle_request(config, request, response, client_addr);
 		break;
+	default:
+		return 0;
 	}
 
 	return 0;
