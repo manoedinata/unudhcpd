@@ -180,6 +180,8 @@ ERROR:
 }
 
 int dhcp_is_invalid_request(dhcp_message *request, ssize_t request_len) {
+	if (request_len < DHCP_MESSAGE_SIZE_MIN || request_len > DHCP_MESSAGE_SIZE_MAX)
+		return 1;
 
 	// 1 == ethernet, from RFC 1700, "Hardware Type" table
 	if (request->htype != 1) {
@@ -196,9 +198,6 @@ int dhcp_is_invalid_request(dhcp_message *request, ssize_t request_len) {
 		request->options[2],
 		request->options[3]};
 	if (memcmp(&magic, &dhcp_option_magic, sizeof(magic)) != 0)
-		return 1;
-
-	if (request_len < DHCP_MESSAGE_SIZE_MIN || request_len > DHCP_MESSAGE_SIZE_MAX)
 		return 1;
 
 	return 0;
