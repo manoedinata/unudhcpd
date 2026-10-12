@@ -3,7 +3,6 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <net/if_arp.h>
-#include <netdb.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -139,14 +138,13 @@ int dhcp_handle_request(dhcp_config *config, dhcp_message *request, dhcp_message
 }
 
 int dhcp_server_init(dhcp_config *config) {
-	struct protoent *proto;
-
-	if ((proto = getprotobyname("udp")) == 0) {
-		perror("getprotobyname failed");
-		goto ERROR;
-	}
-
-	if ((config->server_sock = socket(AF_INET, SOCK_DGRAM, proto->p_proto)) < 0) {
+	// UDP's protocol number is a fixed constant (17); it was previously
+	// looked up at runtime via getprotobyname("udp"), but that goes
+	// through NSS, and NSS-backed libc calls in a statically linked
+	// binary try to dlopen the NSS plugin matching the *runtime* glibc -
+	// which segfaults outright when it doesn't match the glibc this was
+	// linked against (see j4-debian-attempt's build_unudhcpd.sh).
+	if ((config->server_sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) < 0) {
 		perror("Unable to open UDP socket");
 		goto ERROR;
 	}
