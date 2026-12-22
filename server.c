@@ -187,6 +187,11 @@ int dhcp_is_invalid_request(dhcp_message *request, ssize_t request_len) {
 		return 1;
 	}
 
+	// ethernet addresses are 6 bytes. hlen is client-controlled and used as
+	// a copy length later, so anything else could overflow
+	if (request->hlen != 6)
+		return 1;
+
 	if (request->op != BOOTREQUEST)
 		return 1;
 
